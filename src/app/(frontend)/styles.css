@@ -1,0 +1,160 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=Inter:wght@300;400;500;600;700&display=swap");
+@import "tailwindcss";
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
+
+/* Tailwind v4 theme tokens — standardized 50/100/200/300/500/800 naming
+   across all three apps (previously Home Appliances numbered this
+   50/100/200/400/600/900 for the same six hex values). `@theme inline` is
+   used everywhere (previously only Appliances/Furniture & Decor; F&B used a
+   plain `@theme` block) so future dark-mode / per-division overrides via CSS
+   custom properties stay possible without another migration. */
+@theme inline {
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --color-gfa-50: #EFF3FF;
+  --color-gfa-100: #C6DBEF;
+  --color-gfa-200: #9ECAE1;
+  --color-gfa-300: #6BAED6;
+  --color-gfa-500: #3182BD;
+  --color-gfa-800: #08519C;
+
+  --color-status-green: #16a34a;
+  --color-status-amber: #d97706;
+  --color-status-red: #dc2626;
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--color-gfa-50);
+  color: #1a2a3a; /* near-neutral dark slate for body copy — reserve gfa-800 for headings/numerals */
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbar styling — one treatment everywhere */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-gfa-100);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gfa-300);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gfa-100) transparent;
+}
+
+/* Sidebar collapse/expand */
+.sidebar-collapsed { width: 64px; }
+.sidebar-expanded { width: 240px; }
+.nav-transition { transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* Drawer slide-in, used by design-system/overlay.tsx */
+@keyframes slideIn {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Dashboard / report responsive grids — same collapsing logic applied to
+   every grid in the app (filter bars, chart rows), not just the dashboard. */
+.grid-kpi {
+  grid-template-columns: repeat(3, 1fr);
+}
+.charts-row,
+.bottom-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 1100px) {
+  .grid-kpi {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .charts-row,
+  .bottom-row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .grid-kpi {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Accessibility: visible focus ring on every interactive element (§4.9).
+   Never remove focus styling without replacing it. */
+:focus-visible {
+  outline: 2px solid var(--color-gfa-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Respect reduced-motion preferences (§4.9) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (max-width: 920px) {
+  .customer-portal-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible;
+  }
+  .receipt-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .receipt-print-actions {
+    display: none !important;
+  }
+}

@@ -72,13 +72,29 @@ const SEED_UNITS: Record<number, [number, number, number, number]> = {
 };
 
 export function seedLevels(): StockLevel[] {
-  return (dataset.stock_levels ?? []).map((row, idx) => ({
+  const rows: StockLevel[] = (dataset.stock_levels ?? []).map((row, idx) => ({
     id: idx + 1,
     productId: row.productId,
     locationId: row.locationId,
     bin: row.bin,
     qty: row.qty,
   }));
+  let nextId = rows.length + 1;
+  const covered = new Set(rows.map((r) => r.productId));
+  for (const p of PRODUCTS) {
+    if (p.fulfilment !== "In Stock" || covered.has(p.id)) continue;
+    const defaults = [18, 12, 6, 4];
+    LOCATIONS.forEach((loc, i) => {
+      rows.push({
+        id: nextId++,
+        productId: p.id,
+        locationId: loc.id,
+        bin: binFor(p, loc.id, ((p.id + i) % 6) + 1),
+        qty: defaults[i] ?? 8,
+      });
+    });
+  }
+  return rows;
 }
 
 const m = (id: number, productId: number, locationId: string, type: MoveType, qty: number, ago: number, time: string, user: string, note: string): Movement => ({

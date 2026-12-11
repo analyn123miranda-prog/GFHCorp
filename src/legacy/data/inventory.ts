@@ -81,9 +81,11 @@ export function seedLevels(): StockLevel[] {
   }));
   let nextId = rows.length + 1;
   const covered = new Set(rows.map((r) => r.productId));
-  for (const p of PRODUCTS) {
+  for (let idx = 0; idx < PRODUCTS.length; idx++) {
+    const p = PRODUCTS[idx];
     if (p.fulfilment !== "In Stock" || covered.has(p.id)) continue;
-    const defaults = [18, 12, 6, 4];
+    const isLow = idx % 4 === 0;
+    const defaults = isLow ? [2, 1, 0, 0] : [18, 12, 6, 4];
     LOCATIONS.forEach((loc, i) => {
       rows.push({
         id: nextId++,

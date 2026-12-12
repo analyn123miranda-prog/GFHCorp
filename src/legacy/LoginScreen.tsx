@@ -10,7 +10,13 @@ import { useStore } from "./data/store"
 import { LOCATIONS } from "./data/inventory"
 import { CUSTOMERS } from "./data/sales"
 
-export function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
+export function LoginScreen({
+  onLogin,
+  portalMode = "staff",
+}: {
+  onLogin: (email: string) => void;
+  portalMode?: "staff" | "customer";
+}) {
   const { products } = useStore()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -32,20 +38,16 @@ export function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
     }, 700)
   }
 
+  const [activePortal, setActivePortal] = useState<"staff" | "customer">(portalMode);
   const [showRegister, setShowRegister] = useState(false);
   const [accountCreatedNotice, setAccountCreatedNotice] = useState(false);
-  const [loginRole, setLoginRole] = useState<"staff" | "customer">("staff");
 
   if (showRegister) {
     return (
       <CreateCustomerAccount
-        onBackToSignIn={() => {
-          setShowRegister(false);
-          setLoginRole("customer");
-        }}
+        onBackToSignIn={() => setShowRegister(false)}
         onSuccess={() => {
           setShowRegister(false);
-          setLoginRole("customer");
           setAccountCreatedNotice(true);
         }}
       />
@@ -264,43 +266,56 @@ export function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
               margin: "0 0 18px",
             }}
           >
-            {loginRole === "staff"
-              ? "Sign in to your GFH staff account to continue."
-              : "Sign in to your GFH customer account to shop."}
+            {activePortal === "customer"
+              ? "Sign in to your GFH customer account to shop."
+              : "Sign in to your GFH staff account to continue."}
           </p>
 
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
-              gap: 6,
               padding: 4,
               borderRadius: radius.control,
-              background: color.white,
               border: `1px solid ${color.gfa100}`,
+              background: color.white,
               marginBottom: 20,
             }}
           >
-            {(["staff", "customer"] as const).map((role) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() => setLoginRole(role)}
-                style={{
-                  padding: "8px 12px",
-                  borderRadius: radius.control,
-                  border: "none",
-                  background: loginRole === role ? color.gfa500 : "transparent",
-                  color: loginRole === role ? color.white : color.gfa500,
-                  fontFamily: font.sans,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                {role === "staff" ? "Staff" : "Customer"}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => setActivePortal("staff")}
+              style={{
+                padding: "8px 12px",
+                borderRadius: 6,
+                border: "none",
+                background: activePortal === "staff" ? color.gfa500 : "transparent",
+                color: activePortal === "staff" ? color.white : color.gfa500,
+                fontFamily: font.sans,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Staff
+            </button>
+            <button
+              type="button"
+              onClick={() => setActivePortal("customer")}
+              style={{
+                padding: "8px 12px",
+                borderRadius: 6,
+                border: "none",
+                background: activePortal === "customer" ? color.gfa500 : "transparent",
+                color: activePortal === "customer" ? color.white : color.gfa500,
+                fontFamily: font.sans,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Customer
+            </button>
           </div>
 
           {accountCreatedNotice && (
@@ -417,28 +432,39 @@ export function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
             <Button type="submit" disabled={loading}>
               {loading ? "Signing in…" : "Sign in"}
             </Button>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14 }}>
-              <span style={{ fontFamily: font.sans, fontSize: 12, color: color.gfa500, cursor: "pointer" }}>
-                Forgot password?
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setAccountCreatedNotice(false);
-                  setShowRegister(true);
-                }}
-                style={{
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  fontFamily: font.sans,
-                  fontSize: 12,
-                  color: color.gfa500,
-                  cursor: "pointer",
-                }}
-              >
-                Create customer account
-              </button>
+            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginTop: 14 }}>
+              {activePortal === "customer" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountCreatedNotice(false);
+                    setShowRegister(true);
+                  }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    fontFamily: font.sans,
+                    fontSize: 12,
+                    color: color.gfa500,
+                    cursor: "pointer",
+                  }}
+                >
+                  Create customer account
+                </button>
+              ) : (
+                <a
+                  href="/customer"
+                  style={{
+                    fontFamily: font.sans,
+                    fontSize: 12,
+                    color: color.gfa500,
+                    textDecoration: "none",
+                  }}
+                >
+                  Customer portal →
+                </a>
+              )}
             </div>
           </form>
         </div>

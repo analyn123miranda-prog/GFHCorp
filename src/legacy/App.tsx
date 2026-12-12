@@ -63,14 +63,16 @@ function deriveUser(email: string): UserInfo {
 
 export default function App({
   initialProducts,
+  portalMode = "staff",
 }: {
   initialProducts: Product[]
+  portalMode?: "staff" | "customer"
 }) {
   hydrateProducts(initialProducts)
   const [user, setUser] = useState<UserInfo | null>(null)
 
   if (!user) {
-    return <LoginScreen onLogin={(email) => setUser(deriveUser(email))} />
+    return <LoginScreen portalMode={portalMode} onLogin={(email) => setUser(deriveUser(email))} />
   }
 
   if (user.role === "Customer") {

@@ -25,7 +25,7 @@ function supabaseRowToLegacy(row: Record<string, any>): Product {
     retailPrice: Number(row.retail_price ?? 0),
     tradePrice: Number(row.trade_price ?? 0),
     reorderLevel: Number(row.reorder_level ?? 10),
-    supplierId: row.supplier_id ?? '',
+    supplierId: Number(row.supplier_id ?? 1),
     discontinuedOn: row.discontinued_on ?? undefined,
     priceHistory: Array.isArray(row.price_history) ? row.price_history : [],
     hue: row.hue ?? '#EFF3FF',

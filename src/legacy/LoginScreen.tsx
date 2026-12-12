@@ -34,13 +34,18 @@ export function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
 
   const [showRegister, setShowRegister] = useState(false);
   const [accountCreatedNotice, setAccountCreatedNotice] = useState(false);
+  const [loginRole, setLoginRole] = useState<"staff" | "customer">("staff");
 
   if (showRegister) {
     return (
       <CreateCustomerAccount
-        onBackToSignIn={() => setShowRegister(false)}
+        onBackToSignIn={() => {
+          setShowRegister(false);
+          setLoginRole("customer");
+        }}
         onSuccess={() => {
           setShowRegister(false);
+          setLoginRole("customer");
           setAccountCreatedNotice(true);
         }}
       />
@@ -256,11 +261,47 @@ export function LoginScreen({ onLogin }: { onLogin: (email: string) => void }) {
               fontFamily: font.sans,
               fontSize: 13.5,
               color: color.gfa300,
-              margin: "0 0 28px",
+              margin: "0 0 18px",
             }}
           >
-            Sign in to your GFH account to continue.
+            {loginRole === "staff"
+              ? "Sign in to your GFH staff account to continue."
+              : "Sign in to your GFH customer account to shop."}
           </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 6,
+              padding: 4,
+              borderRadius: radius.control,
+              background: color.white,
+              border: `1px solid ${color.gfa100}`,
+              marginBottom: 20,
+            }}
+          >
+            {(["staff", "customer"] as const).map((role) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => setLoginRole(role)}
+                style={{
+                  padding: "8px 12px",
+                  borderRadius: radius.control,
+                  border: "none",
+                  background: loginRole === role ? color.gfa500 : "transparent",
+                  color: loginRole === role ? color.white : color.gfa500,
+                  fontFamily: font.sans,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {role === "staff" ? "Staff" : "Customer"}
+              </button>
+            ))}
+          </div>
 
           {accountCreatedNotice && (
             <div

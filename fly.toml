@@ -1,0 +1,25 @@
+app = 'gfh-furniture-decor'
+primary_region = 'sin'
+
+[build]
+  [build.args]
+    NEXT_PUBLIC_SUPABASE_URL = 'https://zoxpzchcsexarilequmq.supabase.co'
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ptre_3ZTrcED_AUpKpV6Dg_1VWZHdYl'
+
+[env]
+  PORT = '3000'
+  HOSTNAME = '0.0.0.0'
+  NODE_ENV = 'production'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
